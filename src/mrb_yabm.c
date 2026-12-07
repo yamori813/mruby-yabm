@@ -588,6 +588,7 @@ void i2c_init(int scl, int sda, int u);
 int i2c_write(unsigned char ch, int start, int stop);
 unsigned char i2c_read(int stop);
 void delay_ms(int);
+void udelay(int);
 
 static mrb_value mrb_yabm_i2cinit(mrb_state *mrb, mrb_value self)
 {
@@ -867,6 +868,26 @@ static mrb_value mrb_yabm_msleep(mrb_state *mrb, mrb_value self)
   return mrb_fixnum_value(0);
 }
 
+static mrb_value mrb_yabm_usleep(mrb_state *mrb, mrb_value self)
+{
+  mrb_int val;
+  mrb_get_args(mrb, "i", &val);
+  udelay(val);
+
+  return mrb_fixnum_value(0);
+}
+
+static mrb_value mrb_yabm_sleep(mrb_state *mrb, mrb_value self)
+{
+  mrb_int val;
+  mrb_get_args(mrb, "i", &val);
+  int c;
+  for (c = 0; c < val; ++c)
+    delay_ms(1000);
+
+  return mrb_fixnum_value(0);
+}
+
 void mrb_mruby_yabm_gem_init(mrb_state *mrb)
 {
   struct RClass *yabm;
@@ -990,6 +1011,11 @@ void mrb_mruby_yabm_gem_init(mrb_state *mrb)
   mrb_define_method(mrb, yabm, "watchdogreset", mrb_yabm_watchdogreset, MRB_ARGS_NONE());
   mrb_define_method(mrb, yabm, "watchdogstop", mrb_yabm_watchdogstop, MRB_ARGS_NONE());
   mrb_define_method(mrb, yabm, "msleep", mrb_yabm_msleep, MRB_ARGS_REQ(1));
+
+  struct RClass *krn = mrb->kernel_module;
+  mrb_define_method(mrb, krn, "usleep", mrb_yabm_usleep, MRB_ARGS_REQ(1));
+  mrb_define_method(mrb, krn, "sleep", mrb_yabm_sleep, MRB_ARGS_REQ(1));
+
   DONE;
 }
 
